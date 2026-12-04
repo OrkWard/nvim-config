@@ -6,6 +6,7 @@ local opts = { noremap = true }
 
 map("n", "U", "<C-r>", opts)
 map("n", "~", "g~", opts)
+map("n", "zw", "<Cmd>setlocal wrap!<CR>", opts)
 
 -- ================================== Yank ==================================
 
@@ -145,6 +146,84 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "gr", require("quickfix").references, { buffer = event.buf, nowait = true })
 	end,
 })
+
+-- Scroll the open LSP float (hover, diagnostic) without entering it.
+for _, key in ipairs({ "<C-e>", "<C-y>" }) do
+	map("n", key, function()
+		local win = vim.b.lsp_floating_preview
+		if not (win and vim.api.nvim_win_is_valid(win)) then
+			return vim.cmd.normal({ args = { vim.v.count1 .. vim.keycode(key) }, bang = true })
+		end
+		local count = vim.v.count1
+		vim.api.nvim_win_call(win, function()
+			vim.cmd.normal({ args = { count .. vim.keycode(key) }, bang = true })
+		end)
+	end)
+end
+
+-- Info-style links in the open LSP float: <Tab>/<S-Tab> select, <CR> opens.
+local float_link_ns = vim.api.nvim_create_namespace("float_link")
+local function float_links(win)
+	local links = {}
+	for row, line in ipairs(vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(win), 0, -1, false)) do
+		local init = 1
+		while true do
+			local s, e, text = line:find("%[([^%]]*)%]%b()", init)
+			if not s then
+				break
+			end
+			links[#links + 1] = { row = row, col = s, end_col = s + #text, url = line:sub(s + #text + 3, e - 1) }
+			init = e + 1
+		end
+	end
+	return links
+end
+
+for key, step in pairs({ ["<Tab>"] = 1, ["<S-Tab>"] = -1 }) do
+	map("n", key, function()
+		local win = vim.b.lsp_floating_preview
+		local links = win and vim.api.nvim_win_is_valid(win) and float_links(win) or {}
+		if #links == 0 then
+			return key
+		end
+		vim.schedule(function()
+			local index = ((vim.w[win].float_link or (step > 0 and 0 or 1)) + step - 1) % #links + 1
+			local link = links[index]
+			local buf = vim.api.nvim_win_get_buf(win)
+			vim.w[win].float_link = index
+			vim.api.nvim_buf_clear_namespace(buf, float_link_ns, 0, -1)
+			vim.api.nvim_buf_set_extmark(buf, float_link_ns, link.row - 1, link.col, {
+				end_col = link.end_col,
+				hl_group = "Visual",
+			})
+			vim.api.nvim_win_set_cursor(win, { link.row, 0 })
+		end)
+		return ""
+	end, { expr = true })
+end
+
+map("n", "<CR>", function()
+	local win = vim.b.lsp_floating_preview
+	local index = win and vim.api.nvim_win_is_valid(win) and vim.w[win].float_link
+	if not index then
+		return "<CR>"
+	end
+	local url = float_links(win)[index].url
+	vim.schedule(function()
+		if not url:match("^file://") then
+			return vim.ui.open(url)
+		end
+		vim.api.nvim_win_close(win, true)
+		vim.cmd.normal({ args = { "m'" }, bang = true })
+		vim.cmd.edit(vim.fn.fnameescape(vim.uri_to_fname((url:gsub("#.*", "")))))
+		local row = tonumber(url:match("#L(%d+)"))
+		if row then
+			vim.api.nvim_win_set_cursor(0, { math.min(row, vim.api.nvim_buf_line_count(0)), 0 })
+			vim.cmd.normal({ args = { "zz" }, bang = true })
+		end
+	end)
+	return ""
+end, { expr = true })
 
 -- ================================== Search ====================================
 

@@ -28,6 +28,10 @@
       "rev": "131a558e13f9f28b15cd235557150ccb23f89286",
       "src": "https://github.com/nvim-lualine/lualine.nvim.git"
     },
+    "mini.align": {
+      "rev": "7b52efc663139c498e5aa7de1dd54cdafa6a5ee0",
+      "src": "https://github.com/nvim-mini/mini.align"
+    },
     "mini.pick": {
       "rev": "437d44eb57312f23e6b931704694fc294922cd88",
       "src": "https://github.com/nvim-mini/mini.pick"

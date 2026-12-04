@@ -99,6 +99,7 @@ vim.lsp.enable({
 	"nim_langserver",
 	"elvish",
 	"thriftls",
+	"gleam",
 })
 vim.api.nvim_create_autocmd("BufFilePost", {
 	callback = function(event)

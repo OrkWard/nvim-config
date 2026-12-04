@@ -54,6 +54,9 @@ hl(0, "ColorColumn", { bg = colors.faint_gray })
 -- editor background: #5c78e2 at 0x3d on #fafafa
 hl(0, "Visual", { bg = "#d4dbf4" })
 hl(0, "VisualNOS", { bg = "#d4dbf4" })
+-- Zed One Light editor.invisible, drawn only inside the visual selection
+-- (see lua/option.lua)
+hl(0, "VisualWhitespace", { fg = "#b4b4bb" })
 hl(0, "Search", { fg = colors.black, bg = colors.blue_gray })
 -- Yank flash: the palette blue at 8% over the background, lighter than the
 -- selection so the two never read the same (see lua/keymap.lua)
@@ -269,6 +272,14 @@ hl(0, "GitSignsDeleteNr", { fg = colors.red })
 hl(0, "GitSignsAddLn", { bg = colors.faint_gray })
 hl(0, "GitSignsChangeLn", { bg = colors.faint_gray })
 hl(0, "GitSignsDeleteLn", { bg = colors.faint_gray })
+-- Hunk previews: Zed One Light version_control.added/deleted at 16% over the
+-- background, word diffs use version_control.word_added/word_deleted
+hl(0, "DiffAdd", { bg = "#d8ede0" })
+hl(0, "DiffDelete", { bg = "#f6e3e5" })
+hl(0, "GitSignsAddInline", { bg = "#9dd2ab" })
+hl(0, "GitSignsDeleteInline", { bg = "#f86e68" })
+hl(0, "GitSignsChangeInline", { bg = "#9dd2ab" })
+hl(0, "GitSignsVirtLnum", { fg = colors.red })
 
 -- Indent blankline
 hl(0, "IblIndent", { fg = colors.gray })

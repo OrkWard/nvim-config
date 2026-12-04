@@ -7,6 +7,7 @@ vim.g.nvim_surround_no_mappings = true
 vim.pack.add({
 	"https://github.com/nvim-mini/mini.pick",
 	"https://github.com/nvim-mini/mini.snippets",
+	"https://github.com/nvim-mini/mini.align",
 	"https://github.com/kylechui/nvim-surround",
 	"https://github.com/stevearc/conform.nvim.git",
 	"https://github.com/tpope/vim-sleuth.git",
@@ -43,6 +44,22 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
+local mini_align = require("mini.align")
+mini_align.setup({
+	-- only visual za starts it; the normal-mode operator would shadow the fold toggle
+	mappings = { start = "za", start_with_preview = "" },
+	modifiers = {
+		-- u: align at the first gap before an uppercase letter, e.g. CLI help descriptions
+		u = function(steps, opts)
+			opts.split_pattern = "%s+%f[%u]"
+			table.insert(steps.pre_justify, mini_align.gen_step.filter("n == 1"))
+			table.insert(steps.pre_justify, mini_align.gen_step.trim())
+			opts.merge_delimiter = " "
+		end,
+	},
+})
+vim.keymap.del("n", "za")
+
 require("nvim-web-devicons").set_icon({
 	go = { icon = "󰟓", color = "#00ADD8", cterm_color = "38", name = "Go" },
 	["go.mod"] = { icon = "󰟓", color = "#00ADD8", cterm_color = "38", name = "GoMod" },
@@ -74,7 +91,7 @@ require("nvim-tree").setup({
 		local api = require("nvim-tree.api")
 		vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
 			buffer = bufnr,
-			command = "set guicursor=a:block-NvimTreeHiddenCursor",
+			command = "set guicursor=a:block-NvimTreeHiddenCursor | setlocal sidescrolloff=0",
 		})
 		vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave", "CmdlineEnter" }, {
 			buffer = bufnr,
@@ -106,6 +123,7 @@ require("nvim-tree").setup({
 		vim.keymap.set("n", "<C-l>", "zl", { buffer = bufnr })
 		if vim.api.nvim_get_current_buf() == bufnr then
 			vim.o.guicursor = "a:block-NvimTreeHiddenCursor"
+			vim.wo.sidescrolloff = 0
 		end
 		vim.keymap.set("n", "<CR>", function()
 			local node = api.tree.get_node_under_cursor()
@@ -330,6 +348,15 @@ vim.api.nvim_create_autocmd("FileType", {
 			end
 		end
 		if vim.v.vim_did_enter == 1 then
+			-- hidden buffers (gitsigns' removed-line sources) capture highlights right away;
+			-- FileType on a non-current buffer runs it inside a temporary autocmd window
+			local shown = vim.tbl_filter(function(win)
+				return vim.fn.win_gettype(win) ~= "autocmd"
+			end, vim.fn.win_findbuf(event.buf))
+			if #shown == 0 then
+				start()
+				return
+			end
 			vim.defer_fn(start, 20)
 		else
 			vim.api.nvim_create_autocmd("VimEnter", {
@@ -448,6 +475,7 @@ do
 			rust = { "rustfmt", lsp_format = "fallback" },
 			zig = { "zigfmt" },
 			nim = { "nimpretty" },
+			gleam = { "gleam" },
 			javascript = prettier,
 			javascriptreact = prettier,
 			typescript = prettier,
@@ -532,6 +560,7 @@ do
 			theme = zed_onelight,
 			component_separators = { left = "/", right = "/" },
 			icons_enabled = false,
+			globalstatus = true,
 		},
 		sections = {
 			lualine_c = {
