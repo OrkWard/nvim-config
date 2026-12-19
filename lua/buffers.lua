@@ -34,7 +34,14 @@ vim.api.nvim_create_autocmd({ "BufDelete", "BufWipeout" }, {
 	end,
 })
 
-vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufFilePost", "BufWritePost" }, {
+vim.api.nvim_create_autocmd({ "BufFilePost", "BufWritePost" }, {
+	callback = function()
+		vim.cmd.redrawstatus({ bang = true })
+	end,
+})
+
+vim.api.nvim_create_autocmd("OptionSet", {
+	pattern = "modified",
 	callback = function()
 		vim.cmd.redrawstatus({ bang = true })
 	end,
