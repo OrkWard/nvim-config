@@ -354,3 +354,19 @@ vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_node_provider = 0
+
+-- babashka: runtime maps .bb to bitbake and knows no `bb` shebang
+vim.filetype.add({
+	extension = { bb = "clojure" },
+	pattern = {
+		[".*"] = {
+			function(_, bufnr)
+				local line = vim.api.nvim_buf_get_lines(bufnr, 0, 1, false)[1] or ""
+				if line:match("^#!.*%f[%w]bb%f[%W]") then
+					return "clojure"
+				end
+			end,
+			{ priority = -math.huge },
+		},
+	},
+})

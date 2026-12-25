@@ -100,6 +100,7 @@ vim.lsp.enable({
 	"elvish",
 	"thriftls",
 	"gleam",
+	"clojure_lsp",
 })
 vim.api.nvim_create_autocmd("BufFilePost", {
 	callback = function(event)
